@@ -304,3 +304,93 @@ describe("printing", () => {
     expect(css).not.toMatch(/(^|\s)body > \*:not\(\.rmds-print-root\)/m);
   });
 });
+
+describe("word wrap", () => {
+  const wrapButton = () => screen.getByRole("button", { name: "Word wrap" });
+  const gutterHeights = (container: HTMLElement) =>
+    Array.from(container.querySelectorAll<HTMLElement>(".rmds-gutter-line")).map((el) => el.style.height);
+  const rect = (height: number) =>
+    ({ height, width: 0, top: 0, left: 0, right: 0, bottom: height, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+
+  it("is on by default, even with line numbers shown (they used to force no-wrap)", () => {
+    render(<MarkdownEditor defaultValue="x" />);
+    expect(source().getAttribute("wrap")).toBe("soft");
+    expect(source().classList.contains("rmds-textarea-nowrap")).toBe(false);
+    expect(wrapButton().getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("the toolbar button turns it off and back on", () => {
+    render(<MarkdownEditor defaultValue="x" />);
+    fireEvent.click(wrapButton());
+    expect(source().getAttribute("wrap")).toBe("off");
+    expect(source().classList.contains("rmds-textarea-nowrap")).toBe(true);
+    expect(wrapButton().getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(wrapButton());
+    expect(source().getAttribute("wrap")).toBe("soft");
+    expect(wrapButton().getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("defaultWordWrap={false} starts unwrapped", () => {
+    render(<MarkdownEditor defaultValue="x" defaultWordWrap={false} />);
+    expect(source().getAttribute("wrap")).toBe("off");
+    expect(wrapButton().getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("can be controlled: the button reports the change, the prop decides", () => {
+    const onWordWrapChange = vi.fn();
+    const { rerender } = render(
+      <MarkdownEditor defaultValue="x" wordWrap={true} onWordWrapChange={onWordWrapChange} />,
+    );
+    fireEvent.click(wrapButton());
+    expect(onWordWrapChange).toHaveBeenCalledWith(false);
+    expect(source().getAttribute("wrap")).toBe("soft"); // parent has not accepted the change yet
+    rerender(<MarkdownEditor defaultValue="x" wordWrap={false} onWordWrapChange={onWordWrapChange} />);
+    expect(source().getAttribute("wrap")).toBe("off");
+  });
+
+  it("showWordWrapToggle={false} hides the button but keeps wrapping on", () => {
+    render(<MarkdownEditor defaultValue="x" showWordWrapToggle={false} />);
+    expect(screen.queryByRole("button", { name: "Word wrap" })).toBeNull();
+    expect(source().getAttribute("wrap")).toBe("soft");
+  });
+
+  it("works the same without line numbers", () => {
+    const { container } = render(<MarkdownEditor defaultValue="x" showLineNumbers={false} />);
+    expect(container.querySelector(".rmds-gutter")).toBeNull();
+    expect(source().getAttribute("wrap")).toBe("soft");
+    fireEvent.click(wrapButton());
+    expect(source().getAttribute("wrap")).toBe("off");
+  });
+
+  it("is disabled where there is no source pane (preview mode)", () => {
+    render(<MarkdownEditor defaultValue="x" defaultMode="preview" />);
+    expect((wrapButton() as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("keeps every line number beside the first row of its line, even when the line wraps", () => {
+    // jsdom has no layout engine, so fake one: lines longer than 12 characters wrap onto three 20px rows.
+    const spy = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const parent = this.parentElement;
+      const inMirror = parent?.getAttribute("aria-hidden") === "true" && parent.style.position === "absolute";
+      return rect(inMirror ? ((this.textContent ?? "").length > 12 ? 60 : 20) : 0);
+    });
+    try {
+      const { container } = render(<MarkdownEditor defaultValue={"short\nthis line is clearly too long\nend"} />);
+      expect(gutterHeights(container)).toEqual(["20px", "60px", "20px"]);
+
+      type("a\na much longer line than twelve\nb\nc"); // heights follow the text as it changes
+      expect(gutterHeights(container)).toEqual(["20px", "60px", "20px", "20px"]);
+
+      fireEvent.click(wrapButton()); // unwrapped: one row per number again, so no explicit heights
+      expect(gutterHeights(container)).toEqual(["", "", "", ""]);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("falls back to one row per number when layout is unavailable", () => {
+    const { container } = render(<MarkdownEditor defaultValue={"one\ntwo\nthree"} />);
+    expect(container.querySelectorAll(".rmds-gutter-line").length).toBe(3);
+    expect(gutterHeights(container)).toEqual(["", "", ""]); // zero-sized layout must never collapse the numbers
+  });
+});

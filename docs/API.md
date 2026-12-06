@@ -22,6 +22,7 @@ Controlled (`value` + `onChange`) or uncontrolled (`defaultValue`). Every `defau
 | `mode` / `defaultMode` / `onModeChange` | `"edit" \| "split" \| "preview" \| "html"` | `"split"` | View mode. |
 | `fullscreen` / `defaultFullscreen` / `onFullscreenChange` | `boolean` | `false` | Fullscreen state. |
 | `theme` / `defaultTheme` / `onThemeChange` | `"light" \| "dark" \| "auto"` | `"auto"` | Colour theme. |
+| `wordWrap` / `defaultWordWrap` / `onWordWrapChange` | `boolean` | `true` | Wrap long lines in the Markdown source pane. Turn it off to scroll long lines sideways instead. The toolbar button toggles it, and `onWordWrapChange` reports the new value. |
 | `readOnly` | `boolean` | `false` | Prevent edits. |
 | `disabled` | `boolean` | `false` | Disable the whole editor. |
 
@@ -33,7 +34,7 @@ Controlled (`value` + `onChange`) or uncontrolled (`defaultValue`). Every `defau
 | `minHeight` | `string \| number` | `"320px"` | Minimum CSS height. |
 | `className` | `string` | | Class added to the root element (a good hook for theming). |
 | `placeholder` | `string` | | Textarea placeholder. |
-| `labels` | `ToolbarLabels` | English | Override toolbar tooltip text (keys: `bold`, `italic`, `underline`, `strikethrough`, `subscript`, `superscript`, `inlineCode`, `link`, `image`, `unorderedList`, `orderedList`, `checklist`, `blockquote`, `alert`, `details`, `codeBlock`, `codeGroup`, `table`, `horizontalRule`, `undo`, `redo`, `heading`, `editMode`, `splitMode`, `previewMode`, `htmlMode`, `fullscreen`, `reset`, `theme`, `download`, `help`). |
+| `labels` | `ToolbarLabels` | English | Override toolbar tooltip text (keys: `bold`, `italic`, `underline`, `strikethrough`, `subscript`, `superscript`, `inlineCode`, `link`, `image`, `unorderedList`, `orderedList`, `checklist`, `blockquote`, `alert`, `details`, `codeBlock`, `codeGroup`, `table`, `horizontalRule`, `undo`, `redo`, `heading`, `editMode`, `splitMode`, `previewMode`, `htmlMode`, `fullscreen`, `reset`, `theme`, `wordWrap`, `download`, `help`). |
 | `toolbar` | `string[] \| false` | all | Which buttons to show, by id: `alert`, `blockquote`, `bold`, `checklist`, `codeBlock`, `codeGroup`, `details`, `heading`, `horizontalRule`, `image`, `inlineCode`, `italic`, `link`, `orderedList`, `redo`, `strikethrough`, `subscript`, `superscript`, `table`, `underline`, `undo`, `unorderedList`. The layout order is fixed. `false` hides the toolbar. |
 | `showModeControls` | `boolean` | `true` | Edit/split/preview/HTML switcher. |
 | `showFullscreenControl` | `boolean` | `true` | Fullscreen button. |
@@ -42,7 +43,8 @@ Controlled (`value` + `onChange`) or uncontrolled (`defaultValue`). Every `defau
 | `showHtmlView` | `boolean` | `true` | HTML-source mode button. |
 | `showDownloadButton` | `boolean` | `true` | Export menu (PDF, Markdown, HTML). |
 | `showHelpButton` | `boolean` | `true` | Syntax guide popover. |
-| `showLineNumbers` | `boolean` | `true` | Line-number gutter. |
+| `showLineNumbers` | `boolean` | `true` | Line-number gutter. Each number stays beside the first row of its line, including when a long line wraps. |
+| `showWordWrapToggle` | `boolean` | `true` | Word-wrap button in the toolbar (disabled in preview and HTML modes, which have no source pane). |
 | `showEditorCopyButton` | `boolean` | `true` | Copy-source button over the writing area. |
 | `showStatusBar` | `boolean` | `true` | Line/column, words, characters, reading time. |
 | `showTableTools` | `boolean` | `true` | Context toolbar when the caret is in a table. |

@@ -13,6 +13,7 @@ import { createPortal } from "react-dom";
 import type { ClipboardEvent, CSSProperties, DragEvent, KeyboardEvent, UIEvent } from "react";
 import { useMarkdownEditorState } from "../hooks/useMarkdownEditorState";
 import { useControllableState } from "../hooks/useControllableState";
+import { useWrappedLineHeights } from "../hooks/useWrappedLineHeights";
 import { Toolbar, type EditorMode, type EditorTheme, type ToolbarLabels } from "./Toolbar";
 import { Preview } from "./Preview";
 import { StatusBar } from "./StatusBar";
@@ -99,8 +100,16 @@ export interface MarkdownEditorProps {
   showDownloadButton?: boolean;
   /** Show the "?" markdown syntax guide button in the toolbar. Default true. */
   showHelpButton?: boolean;
-  /** Show line numbers in the gutter next to the markdown source. Default true. Disables textarea soft-wrap so numbers stay aligned with their line, matching GitHub's file editor. */
+  /** Show line numbers in the gutter next to the markdown source. Default true. Each number stays beside the first row of its line, including when a long line wraps. */
   showLineNumbers?: boolean;
+  /** Wrap long lines in the Markdown source pane (controlled). Turn it off to scroll long lines sideways instead. Pair with `onWordWrapChange`. Default true. */
+  wordWrap?: boolean;
+  /** Initial word-wrap state when `wordWrap` is not controlled. Default true. */
+  defaultWordWrap?: boolean;
+  /** Called when the word-wrap toolbar button is pressed. */
+  onWordWrapChange?: (wordWrap: boolean) => void;
+  /** Show the word-wrap toggle button in the toolbar. Default true. */
+  showWordWrapToggle?: boolean;
   /** Show a "copy markdown source" button over the writing area. Default true. */
   showEditorCopyButton?: boolean;
   /** Show the "Ln, Col · words · characters · reading time" bar under the editor. Default true. */
@@ -207,6 +216,10 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
       showDownloadButton = true,
       showHelpButton = true,
       showLineNumbers = true,
+      wordWrap: wordWrapProp,
+      defaultWordWrap = true,
+      onWordWrapChange,
+      showWordWrapToggle = true,
       showEditorCopyButton = true,
       showStatusBar = true,
       syncScroll = true,
@@ -228,6 +241,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
       onFullscreenChange,
     );
     const [theme, setTheme] = useControllableState<EditorTheme>(themeProp, defaultTheme, onThemeChange);
+    const [wordWrap, setWordWrap] = useControllableState<boolean>(wordWrapProp, defaultWordWrap, onWordWrapChange);
     const [mobilePane, setMobilePane] = useState<"edit" | "preview">("edit");
 
     // Captured once, on mount, so the "reset" button has an original value to return to.
@@ -417,6 +431,12 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
       if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop;
     }, []);
     const lineCount = useMemo(() => editor.value.split("\n").length, [editor.value]);
+    // With wrapping on, a long line spans several rows, so the gutter needs each line's real height.
+    const lineHeights = useWrappedLineHeights(
+      editor.textareaRef,
+      editor.value,
+      wordWrap && showLineNumbers && (mode === "edit" || mode === "split"),
+    );
     const currentLine = useMemo(
       () => editor.value.slice(0, editor.selection.start).split("\n").length,
       [editor.value, editor.selection.start],
@@ -527,6 +547,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
 
     const toggleFullscreenHandler = useCallback(() => setFullscreen(!fullscreen), [fullscreen, setFullscreen]);
     const toggleThemeHandler = useCallback(() => setTheme(theme === "dark" ? "light" : "dark"), [theme, setTheme]);
+    const toggleWordWrapHandler = useCallback(() => setWordWrap(!wordWrap), [wordWrap, setWordWrap]);
 
     // Fullscreen is a fixed overlay covering the viewport; without this, the
     // page behind it can still scroll, showing a second scrollbar alongside
@@ -574,6 +595,9 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
             onToggleFullscreen={toggleFullscreenHandler}
             theme={theme}
             onToggleTheme={toggleThemeHandler}
+            wordWrap={wordWrap}
+            onToggleWordWrap={toggleWordWrapHandler}
+            showWordWrapToggle={showWordWrapToggle}
             onReset={handleReset}
             onDownloadPdf={handleDownloadPdf}
             onDownloadMarkdown={downloadMarkdown}
@@ -620,6 +644,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
                       <div
                         key={i}
                         className={`rmds-gutter-line${i + 1 === currentLine ? " rmds-gutter-line-active" : ""}`}
+                        style={lineHeights && lineHeights.length === lineCount ? { height: lineHeights[i] } : undefined}
                       >
                         {i + 1}
                       </div>
@@ -628,8 +653,8 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
                 )}
                 <textarea
                   ref={editor.textareaRef}
-                  className={`rmds-textarea${showLineNumbers ? " rmds-textarea-nowrap" : ""}`}
-                  wrap={showLineNumbers ? "off" : undefined}
+                  className={`rmds-textarea${wordWrap ? "" : " rmds-textarea-nowrap"}`}
+                  wrap={wordWrap ? "soft" : "off"}
                   value={editor.value}
                   onChange={editor.handleTextareaChange}
                   onSelect={editor.handleSelect}

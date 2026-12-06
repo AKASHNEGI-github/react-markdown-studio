@@ -1,6 +1,6 @@
 {
   "name": "react-markdown-studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zero-dependency React Markdown editor with live preview, GitHub-style alerts, code tabs, tables and task lists. TypeScript, SSR-safe, XSS-hardened.",
   "keywords": [
     "react-markdown-editor",
@@ -164,7 +164,8 @@
     "node": ">=18"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   },
   "funding": {
     "type": "github",

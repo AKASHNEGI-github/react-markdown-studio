@@ -45,6 +45,7 @@ import {
   SplitModeIcon,
   PreviewModeIcon,
   SunIcon,
+  WrapIcon,
   MoonIcon,
   ResetIcon,
   HtmlViewIcon,
@@ -91,6 +92,7 @@ export interface ToolbarLabels {
   fullscreen?: string;
   reset?: string;
   theme?: string;
+  wordWrap?: string;
   download?: string;
   help?: string;
 }
@@ -110,6 +112,10 @@ export interface ToolbarProps {
   onToggleFullscreen: () => void;
   theme: EditorTheme;
   onToggleTheme: () => void;
+  /** Current word-wrap state of the Markdown source pane. Default true. */
+  wordWrap?: boolean;
+  /** Called when the word-wrap button is pressed. The button is hidden when this is not provided. */
+  onToggleWordWrap?: () => void;
   onReset?: () => void;
   onDownloadPdf?: () => void;
   /** When either of these is provided, the download button becomes an Export menu. */
@@ -118,6 +124,7 @@ export interface ToolbarProps {
   showModeControls?: boolean;
   showFullscreenControl?: boolean;
   showThemeToggle?: boolean;
+  showWordWrapToggle?: boolean;
   showResetButton?: boolean;
   showHtmlView?: boolean;
   showDownloadButton?: boolean;
@@ -165,6 +172,8 @@ export function Toolbar(props: ToolbarProps) {
     onToggleFullscreen,
     theme,
     onToggleTheme,
+    wordWrap = true,
+    onToggleWordWrap,
     onReset,
     onDownloadPdf,
     onDownloadMarkdown,
@@ -172,6 +181,7 @@ export function Toolbar(props: ToolbarProps) {
     showModeControls = true,
     showFullscreenControl = true,
     showThemeToggle = true,
+    showWordWrapToggle = true,
     showResetButton = true,
     showHtmlView = true,
     showDownloadButton = true,
@@ -484,6 +494,23 @@ export function Toolbar(props: ToolbarProps) {
               onClick={onReset}
             >
               <ResetIcon />
+            </button>
+          </div>
+        )}
+
+        {showWordWrapToggle && onToggleWordWrap && (
+          <div className="rmds-toolbar-group">
+            <button
+              type="button"
+              className={`rmds-toolbar-btn${wordWrap ? " rmds-active" : ""}`}
+              title={labels.wordWrap ?? (wordWrap ? "Word wrap: on" : "Word wrap: off")}
+              aria-label="Word wrap"
+              aria-pressed={wordWrap}
+              // Wrapping only applies to the Markdown source pane, so there is nothing to toggle in preview or HTML mode.
+              disabled={mode === "preview" || mode === "html"}
+              onClick={onToggleWordWrap}
+            >
+              <WrapIcon />
             </button>
           </div>
         )}

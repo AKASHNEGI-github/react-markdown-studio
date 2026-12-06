@@ -218,6 +218,15 @@ export const MoonIcon = () => (
   </Svg>
 );
 
+export const WrapIcon = () => (
+  <Svg>
+    <path d="M2 3.5h12" />
+    <path d="M2 8h9.2a2.4 2.4 0 010 4.8H8.2" />
+    <path d="M9.9 11.1L8.2 12.8l1.7 1.7" />
+    <path d="M2 12.8h2.5" />
+  </Svg>
+);
+
 export const ResetIcon = () => (
   <Svg>
     <path d="M3.5 5.2A5.5 5.5 0 0113.2 8" />

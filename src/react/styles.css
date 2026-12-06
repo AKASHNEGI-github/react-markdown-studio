@@ -633,6 +633,10 @@
   line-height: 1.6;
   tab-size: 2;
 }
+.rmds-textarea:not(.rmds-textarea-nowrap) {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
 .rmds-textarea-nowrap {
   white-space: pre;
   overflow-x: auto;

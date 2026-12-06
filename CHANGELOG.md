@@ -2,6 +2,17 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-11-26
+
+### Added
+
+- **Word wrap** for the Markdown source pane, with a toolbar toggle next to the theme button. New props: `wordWrap`, `defaultWordWrap`, `onWordWrapChange` and `showWordWrapToggle`; new label key `wordWrap`.
+- Line numbers stay aligned with their line when it wraps: each number sits beside the first row of its line, measured in the browser before paint and kept up to date as the text, the editor size (including fullscreen) and web fonts change.
+
+### Changed
+
+- Long lines now **wrap by default**, including when line numbers are shown. Previously, showing line numbers (the default) forced the editor to scroll long lines sideways. To keep the old behaviour, pass `defaultWordWrap={false}`, or `wordWrap={false}` to control it yourself.
+
 ## [1.0.0] - 2026-11-04
 
 First release under the name **react-markdown-studio**. It succeeds the deprecated `akash-negi-markdown-editor` 0.1.x; see the [migration guide](docs/MIGRATION.md).
